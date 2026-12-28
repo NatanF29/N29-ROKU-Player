@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MovieDetails" extends="Group" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <script type="text/brightscript" uri="pkg:/components/MovieDetails.brs" />
+
+    <interface>
+        <!-- Dados do Filme selecionado (ContentNode com title, HDPosterUrl, description, url, etc) -->
+        <field id="movieData" type="node" onChange="onMovieDataChange" />
+
+        <!-- Eventos emitidos para o MoviesView -->
+        <field id="playRequested" type="node" alwaysNotify="true" />
+        <field id="closeRequested" type="boolean" alwaysNotify="true" />
+    </interface>
+
+    <children>
+        <!-- Fundo Backdrop Semi-Transparente / Escuro -->
+        <Rectangle
+            id="backdropOverlay"
+            width="1920"
+            height="1080"
+            color="0x08090CD8" />
+
+        <!-- Card Central Modal (1200x660) -->
+        <!-- translation: [(1920-1200)/2 = 360, (1080-660)/2 = 210] -->
+        <Rectangle
+            id="modalCard"
+            translation="[360, 210]"
+            width="1200"
+            height="660"
+            color="0x15161EFF" />
+
+        <!-- Pôster do Filme (Lado Esquerdo: 440x660 preenchendo a lateral) -->
+        <Poster
+            id="posterImage"
+            translation="[360, 210]"
+            width="440"
+            height="660"
+            loadDisplayMode="scaleToFill" />
+
+        <!-- Gradiente/Sombra sobre a junção do poster com o conteúdo -->
+        <Rectangle
+            translation="[760, 210]"
+            width="40"
+            height="660"
+            color="0x15161E66" />
+
+        <!-- Painel de Informações (Lado Direito: x = 830, largura = 700) -->
+        <Group translation="[830, 250]">
+            <!-- Badges (Ex: DOCUMENTÁRIOS | FILME) -->
+            <LayoutGroup layoutDirection="horiz" itemSpacings="[12]">
+                <Group>
+                    <Rectangle
+                        id="genreBadgeBg"
+                        width="150"
+                        height="30"
+                        color="0x282A35FF" />
+                    <Label
+                        id="genreBadgeText"
+                        translation="[0, 6]"
+                        width="150"
+                        horizAlign="center"
+                        font="font:SmallBoldSystemFont"
+                        color="0x94A3B8FF"
+                        text="FILME" />
+                </Group>
+
+                <Group>
+                    <Rectangle
+                        width="90"
+                        height="30"
+                        color="0x282A35FF" />
+                    <Label
+                        id="ratingBadgeText"
+                        translation="[0, 6]"
+                        width="90"
+                        horizAlign="center"
+                        font="font:SmallBoldSystemFont"
+                        color="0x34D399FF"
+                        text="HD" />
+                </Group>
+            </LayoutGroup>
+
+            <!-- Título do Filme -->
+            <Label
+                id="movieTitle"
+                translation="[0, 50]"
+                width="690"
+                maxLines="2"
+                wrap="true"
+                font="font:LargeBoldSystemFont"
+                color="0xFFFFFFFF" />
+
+            <!-- Sinopse / Descrição -->
+            <Label
+                id="movieDescription"
+                translation="[0, 140]"
+                width="690"
+                maxLines="8"
+                wrap="true"
+                font="font:SmallSystemFont"
+                color="0x94A3B8FF"
+                text="Sinopse indisponível para este título." />
+
+            <!-- Botão "Assistir Agora" com Ícone de Play e Destaque -->
+            <Group id="btnPlayGroup" translation="[0, 480]">
+                <Rectangle
+                    id="btnPlayBg"
+                    width="260"
+                    height="58"
+                    color="0x5248E2FF" />
+                <Label
+                    id="btnPlayText"
+                    text="▶  Assistir Agora"
+                    translation="[0, 16]"
+                    width="260"
+                    horizAlign="center"
+                    font="font:MediumBoldSystemFont"
+                    color="0xFFFFFFFF" />
+            </Group>
+
+            <!-- Botão de Fechar Modal -->
+            <Group id="btnCloseGroup" translation="[280, 480]">
+                <Rectangle
+                    id="btnCloseBg"
+                    width="140"
+                    height="58"
+                    color="0x262833FF" />
+                <Label
+                    id="btnCloseText"
+                    text="Fechar"
+                    translation="[0, 16]"
+                    width="140"
+                    horizAlign="center"
+                    font="font:MediumBoldSystemFont"
+                    color="0x94A3B8FF" />
+            </Group>
+        </Group>
+    </children>
+</component>

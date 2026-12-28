@@ -1,0 +1,61 @@
+# Pacotes e builds gerados para sideload
+*.zip
+*.pkg
+dist/
+build/
+out/
+releases/
+
+# Rascunhos, capturas de referência locais e assets soltos fora de images/
+config.png
+live tv.jpg
+filmes.jpg
+filme click.jpg
+series.jpg
+series click.jpg
+spinner.png
+drafts/
+rascunhos/
+references/
+tmp/
+
+# Listas, mídia local e dados sensíveis
+*.m3u
+*.m3u8
+*.ts
+*.mkv
+*.mp4
+*.avi
+*.env
+.env.*
+*.key
+*.pem
+*.p12
+*.crt
+secrets/
+roku_dev.json
+.rokudev*
+credentials.json
+
+# Logs e caches locais
+*.log
+logs/
+node_modules/
+.cache/
+
+# IDEs e Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Arquivos do sistema (Windows / macOS)
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+.DS_Store

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="SeriesDetails" extends="Group" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <script type="text/brightscript" uri="pkg:/components/SeriesDetails.brs" />
+
+    <interface>
+        <!-- Objeto ContentNode da série selecionada (title, HDPosterUrl, id, description, etc) -->
+        <field id="seriesData" type="node" onChange="onSeriesDataChange" />
+
+        <!-- Eventos emitidos para SeriesView / MainScene -->
+        <field id="playEpisode" type="node" alwaysNotify="true" />
+        <field id="closeRequested" type="boolean" alwaysNotify="true" />
+    </interface>
+
+    <children>
+        <!-- Backdrop Semi-Transparente Global -->
+        <Rectangle
+            id="backdropOverlay"
+            width="1920"
+            height="1080"
+            color="0x08090CD8" />
+
+        <!-- Card Central Modal (1280x700) -->
+        <!-- translation: [(1920-1280)/2 = 320, (1080-700)/2 = 190] -->
+        <Rectangle
+            id="modalCard"
+            translation="[320, 190]"
+            width="1280"
+            height="700"
+            color="0x15161EFF" />
+
+        <!-- Pôster da Série (Lado Esquerdo: 460x700) -->
+        <Poster
+            id="posterImage"
+            translation="[320, 190]"
+            width="460"
+            height="700"
+            loadDisplayMode="scaleToFill" />
+
+        <!-- Conteúdo do Lado Direito (x = 810, largura = 750) -->
+        <Group translation="[810, 220]">
+            <!-- Badges da Série -->
+            <LayoutGroup layoutDirection="horiz" itemSpacings="[12]">
+                <Group>
+                    <Rectangle
+                        width="120"
+                        height="30"
+                        color="0x282A35FF" />
+                    <Label
+                        translation="[0, 6]"
+                        width="120"
+                        horizAlign="center"
+                        font="font:SmallBoldSystemFont"
+                        color="0x94A3B8FF"
+                        text="SÉRIE" />
+                </Group>
+                <Group>
+                    <Rectangle
+                        width="90"
+                        height="30"
+                        color="0x282A35FF" />
+                    <Label
+                        id="ratingBadgeText"
+                        translation="[0, 6]"
+                        width="90"
+                        horizAlign="center"
+                        font="font:SmallBoldSystemFont"
+                        color="0x34D399FF"
+                        text="HD" />
+                </Group>
+            </LayoutGroup>
+
+            <!-- Título da Série -->
+            <Label
+                id="seriesTitle"
+                translation="[0, 48]"
+                width="740"
+                maxLines="2"
+                wrap="true"
+                font="font:LargeBoldSystemFont"
+                color="0xFFFFFFFF" />
+
+            <!-- Coluna 1 de Navegação: Lista de Temporadas (Largura 280) -->
+            <Group translation="[0, 130]">
+                <Label
+                    text="TEMPORADAS"
+                    font="font:SmallBoldSystemFont"
+                    color="0x64748BFF" />
+
+                <LabelList
+                    id="seasonsList"
+                    translation="[0, 35]"
+                    itemSize="[280, 52]"
+                    itemSpacing="[0, 6]"
+                    numRows="8"
+                    drawFocusFeedback="true" />
+            </Group>
+
+            <!-- Coluna 2 de Navegação: Lista de Episódios da Temporada (Largura 430) -->
+            <Group translation="[310, 130]">
+                <Label
+                    id="episodesHeaderLabel"
+                    text="EPISÓDIOS"
+                    font="font:SmallBoldSystemFont"
+                    color="0x64748BFF" />
+
+                <LabelList
+                    id="episodesList"
+                    translation="[0, 35]"
+                    itemSize="[430, 52]"
+                    itemSpacing="[0, 6]"
+                    numRows="8"
+                    drawFocusFeedback="true" />
+            </Group>
+        </Group>
+    </children>
+</component>

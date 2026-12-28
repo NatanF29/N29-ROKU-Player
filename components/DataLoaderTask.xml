@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="DataLoaderTask" extends="Task" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <script type="text/brightscript" uri="pkg:/components/DataLoaderTask.brs" />
+
+    <interface>
+        <!-- Ação solicitada: "init_or_cache", "parse_live", "parse_movies", "parse_series", "get_series_info" -->
+        <field id="action" type="string" alwaysNotify="true" />
+        <field id="seriesId" type="string" alwaysNotify="true" />
+        <field id="seriesInfoResult" type="node" alwaysNotify="true" />
+
+        <!-- Credenciais opcionais ou lidas do roRegistry -->
+        <field id="authConfig" type="assocarray" />
+
+        <!-- Status e Progresso reportados para a UI Thread -->
+        <field id="statusMessage" type="string" alwaysNotify="true" />
+        <field id="progress" type="integer" alwaysNotify="true" />
+        <field id="error" type="string" alwaysNotify="true" />
+
+        <!-- Saídas Estruturadas sob demanda (ContentNode) -->
+        <field id="liveCategories" type="node" alwaysNotify="true" />
+        <field id="movieCategories" type="node" alwaysNotify="true" />
+        <field id="seriesCategories" type="node" alwaysNotify="true" />
+
+        <!-- Flag de término da ação específica -->
+        <field id="loadFinished" type="boolean" alwaysNotify="true" />
+    </interface>
+</component>

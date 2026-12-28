@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="LoginScene" extends="Group" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <script type="text/brightscript" uri="pkg:/components/LoginScene.brs" />
+
+    <interface>
+        <!-- Disparado quando o login é validado/salvo com sucesso -->
+        <field id="loginSuccess" type="assocarray" alwaysNotify="true" />
+
+        <!-- Disparado quando o usuário aperta Voltar para retornar ao Launcher -->
+        <field id="requestBack" type="boolean" alwaysNotify="true" />
+
+        <!-- Gatilho para recarregar credenciais e reajustar foco -->
+        <field id="activate" type="boolean" onChange="onActivateChange" />
+    </interface>
+
+    <children>
+        <!-- Fundo Escuro Global (Deep Charcoal / Black) -->
+        <Rectangle
+            id="bgOverlay"
+            width="1920"
+            height="1080"
+            color="0x0E0F12FF" />
+
+        <!-- Card Central Modal (450px do topo, centralizado em X) -->
+        <!-- 1920 - 740 = 1180 / 2 = 590 -->
+        <Rectangle
+            id="modalCard"
+            translation="[590, 210]"
+            width="740"
+            height="660"
+            color="0x18191EFF" />
+
+        <!-- Conteúdo Interno do Card -->
+        <Group translation="[640, 250]">
+            <!-- Título & Subtítulo -->
+            <Label
+                id="lblTitle"
+                text="Configurar IPTV"
+                font="font:LargeBoldSystemFont"
+                color="0xFFFFFFFF" />
+
+            <Label
+                id="lblSubtitle"
+                translation="[0, 48]"
+                text="Adicione sua lista para acessar o conteúdo."
+                font="font:SmallSystemFont"
+                color="0x8E929BFF" />
+
+            <!-- Alternador de Modos (Abas) -->
+            <LayoutGroup
+                id="tabContainer"
+                translation="[0, 100]"
+                layoutDirection="horiz"
+                itemSpacings="[12]">
+
+                <!-- Botão Aba Xtream Codes -->
+                <Group id="tabXtreamGroup">
+                    <Rectangle
+                        id="tabXtreamBg"
+                        width="314"
+                        height="48"
+                        color="0x282A33FF" />
+                    <Label
+                        id="tabXtreamText"
+                        text="Xtream Codes"
+                        translation="[0, 12]"
+                        width="314"
+                        horizAlign="center"
+                        font="font:SmallBoldSystemFont"
+                        color="0xFFFFFFFF" />
+                </Group>
+
+                <!-- Botão Aba M3U URL -->
+                <Group id="tabM3uGroup">
+                    <Rectangle
+                        id="tabM3uBg"
+                        width="314"
+                        height="48"
+                        color="0x1F2128FF" />
+                    <Label
+                        id="tabM3uText"
+                        text="URL M3U"
+                        translation="[0, 12]"
+                        width="314"
+                        horizAlign="center"
+                        font="font:SmallSystemFont"
+                        color="0x8E929BFF" />
+                </Group>
+            </LayoutGroup>
+
+            <!-- FORMULÁRIO: Modo Xtream Codes -->
+            <Group id="formXtream" translation="[0, 175]" visible="true">
+                <!-- Campo 1: Servidor / Base URL -->
+                <Label
+                    text="URL do Servidor (Base URL)"
+                    font="font:SmallSystemFont"
+                    color="0x8E929BFF" />
+                <Rectangle
+                    id="inputServerBg"
+                    translation="[0, 30]"
+                    width="640"
+                    height="54"
+                    color="0x21232BFF" />
+                <Label
+                    id="inputServerText"
+                    translation="[18, 44]"
+                    width="604"
+                    font="font:SmallSystemFont"
+                    text="Ex: http://servidor.xyz:80"
+                    color="0xFFFFFFFF" />
+
+                <!-- Campo 2: Usuário (Esquerda) -->
+                <Label
+                    translation="[0, 105]"
+                    text="Usuário"
+                    font="font:SmallSystemFont"
+                    color="0x8E929BFF" />
+                <Rectangle
+                    id="inputUserBg"
+                    translation="[0, 135]"
+                    width="308"
+                    height="54"
+                    color="0x21232BFF" />
+                <Label
+                    id="inputUserText"
+                    translation="[18, 149]"
+                    width="272"
+                    font="font:SmallSystemFont"
+                    text="Usuário"
+                    color="0xFFFFFFFF" />
+
+                <!-- Campo 3: Senha (Direita) -->
+                <Label
+                    translation="[332, 105]"
+                    text="Senha"
+                    font="font:SmallSystemFont"
+                    color="0x8E929BFF" />
+                <Rectangle
+                    id="inputPassBg"
+                    translation="[332, 135]"
+                    width="308"
+                    height="54"
+                    color="0x21232BFF" />
+                <Label
+                    id="inputPassText"
+                    translation="[350, 149]"
+                    width="272"
+                    font="font:SmallSystemFont"
+                    text="Senha"
+                    color="0xFFFFFFFF" />
+            </Group>
+
+            <!-- FORMULÁRIO: Modo M3U URL -->
+            <Group id="formM3u" translation="[0, 175]" visible="false">
+                <Label
+                    text="URL da Lista M3U"
+                    font="font:SmallSystemFont"
+                    color="0x8E929BFF" />
+                <Rectangle
+                    id="inputM3uBg"
+                    translation="[0, 30]"
+                    width="640"
+                    height="54"
+                    color="0x21232BFF" />
+                <Label
+                    id="inputM3uText"
+                    translation="[18, 44]"
+                    width="604"
+                    font="font:SmallSystemFont"
+                    text="http://exemplo.com/lista.m3u"
+                    color="0xFFFFFFFF" />
+            </Group>
+
+            <!-- Botão de Ação Primária: Salvar e Conectar (Accent Purple/Blue #4F46E5) -->
+            <Group id="btnSubmitGroup" translation="[0, 400]">
+                <Rectangle
+                    id="btnSubmitBg"
+                    width="640"
+                    height="58"
+                    color="0x5248E2FF" />
+                <Label
+                    id="btnSubmitLabel"
+                    text="Salvar e Conectar"
+                    translation="[0, 17]"
+                    width="640"
+                    horizAlign="center"
+                    font="font:MediumBoldSystemFont"
+                    color="0xFFFFFFFF" />
+            </Group>
+
+            <!-- Mensagem de Feedback / Status -->
+            <Label
+                id="lblStatus"
+                translation="[0, 480]"
+                width="640"
+                horizAlign="center"
+                font="font:SmallSystemFont"
+                color="0xEF4444FF" />
+        </Group>
+
+        <!-- Teclado Nativo On-Screen PinPad/Keyboard Dialog -->
+        <PinPad
+            id="pinPadDialog"
+            visible="false" />
+    </children>
+</component>

@@ -1,0 +1,14 @@
+title=N29 IPTV
+major_version=1
+minor_version=0
+build_version=1
+ui_resolutions=fhd
+requires_audiocodes=true
+supports_input_launch=1
+
+# Assets do Canal Roku (Home Screen & Splash)
+mm_icon_focus_hd=pkg:/images/icon_focus_hd.png
+mm_icon_focus_fhd=pkg:/images/icon_focus_fhd.png
+splash_screen_fhd=pkg:/images/splash_fhd.png
+splash_color=#0B0C0E
+splash_min_time=1500

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="LauncherView" extends="Group" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <script type="text/brightscript" uri="pkg:/components/LauncherView.brs" />
+
+    <interface>
+        <!-- Evento disparado ao selecionar um item no Launcher -->
+        <field id="menuSelected" type="string" alwaysNotify="true" />
+
+        <!-- Campo booleano para forçar foco explicitamente de fora -->
+        <field id="takeFocus" type="boolean" onChange="onTakeFocusChange" />
+    </interface>
+
+    <children>
+        <!-- Fundo Escuro -->
+        <Rectangle
+            width="1920"
+            height="1080"
+            color="0x0B0C0EFF" />
+
+        <!-- Logo e Cabeçalho do Launcher -->
+        <Group translation="[0, 200]">
+            <Label
+                translation="[0, 0]"
+                width="1920"
+                horizAlign="center"
+                text="N29 IPTV"
+                font="font:LargeBoldSystemFont"
+                color="0x6366F1FF" />
+
+            <Label
+                translation="[0, 60]"
+                width="1920"
+                horizAlign="center"
+                text="Selecione uma opção para continuar"
+                font="font:SmallSystemFont"
+                color="0x8E929BFF" />
+        </Group>
+
+        <!-- Menu Central em LabelList estilizado com alto contraste -->
+        <Group translation="[680, 360]">
+            <Rectangle
+                width="560"
+                height="390"
+                color="0x15161FFF" />
+
+            <LabelList
+                id="launcherList"
+                translation="[30, 30]"
+                itemSize="[500, 72]"
+                itemSpacing="[0, 10]"
+                numRows="4"
+                color="0xD1D5DBFF"
+                focusedColor="0x0B0C0EFF"
+                focusBitmapUri="pkg:/images/focus_light.png"
+                drawFocusFeedback="true" />
+        </Group>
+
+        <!-- Dica de Ajuda Inferior -->
+        <Label
+            translation="[0, 950]"
+            width="1920"
+            horizAlign="center"
+            font="font:SmallSystemFont"
+            color="0x4B5563FF"
+            text="Use as setas do controle para navegar e OK para selecionar. Use Back em qualquer tela para retornar a este menu." />
+    </children>
+</component>

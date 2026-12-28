@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="LiveTvView" extends="Group" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <script type="text/brightscript" uri="pkg:/components/LiveTvView.brs" />
+
+    <interface>
+        <!-- ContentNode com as categorias de canais -->
+        <field id="categoriesContent" type="node" onChange="onCategoriesContentChange" />
+
+        <!-- Evento emitido ao pressionar Back na raiz da view para voltar ao Launcher -->
+        <field id="requestBack" type="boolean" alwaysNotify="true" />
+    </interface>
+
+    <children>
+        <!-- Fundo Escuro Base -->
+        <Rectangle
+            id="mainBackground"
+            width="1920"
+            height="1080"
+            color="0x0B0C0EFF" />
+
+        <!-- ============================================================== -->
+        <!-- BARRA LATERAL ESQUERDA: LISTAS DOCKED (Categorias e Canais)     -->
+        <!-- Ficando antes do Video no XML, o Video em [0,0] fica na frente  -->
+        <!-- ============================================================== -->
+        <Group id="dockedSidebar" visible="true">
+            <!-- Coluna 1: Categorias (x: 50 a 370) -->
+            <Group translation="[50, 40]">
+                <Label
+                    text="CATEGORIAS"
+                    font="font:SmallBoldSystemFont"
+                    color="0x818CF8FF" />
+
+                <LabelList
+                    id="categoriesList"
+                    translation="[0, 40]"
+                    itemSize="[310, 52]"
+                    itemSpacing="[0, 6]"
+                    numRows="16"
+                    textVertAlign="center"
+                    color="0xD1D5DBFF"
+                    focusedColor="0x0B0C0EFF"
+                    focusBitmapUri="pkg:/images/focus_light.png"
+                    drawFocusFeedback="true" />
+            </Group>
+
+            <!-- Coluna 2: Canais (x: 390 a 710) -->
+            <Group translation="[390, 40]">
+                <Label
+                    id="channelsHeaderLabel"
+                    text="CANAIS"
+                    font="font:SmallBoldSystemFont"
+                    color="0x818CF8FF" />
+
+                <LabelList
+                    id="channelsList"
+                    translation="[0, 40]"
+                    itemSize="[310, 52]"
+                    itemSpacing="[0, 6]"
+                    numRows="16"
+                    textVertAlign="center"
+                    color="0xD1D5DBFF"
+                    focusedColor="0x0B0C0EFF"
+                    focusBitmapUri="pkg:/images/focus_light.png"
+                    drawFocusFeedback="true" />
+            </Group>
+        </Group>
+
+        <!-- ============================================================== -->
+        <!-- PAINEL EPG / INFORMAÇÕES DO CANAL (Docked)                     -->
+        <!-- ============================================================== -->
+        <Group id="epgContainer" translation="[740, 715]">
+            <Rectangle
+                id="epgCardBg"
+                width="1120"
+                height="315"
+                color="0x15161DFF" />
+
+            <Poster
+                id="epgChannelLogo"
+                translation="[35, 30]"
+                width="110"
+                height="70"
+                loadDisplayMode="scaleToFit" />
+
+            <Label
+                id="epgChannelTitle"
+                translation="[165, 30]"
+                width="700"
+                font="font:LargeBoldSystemFont"
+                color="0xFFFFFFFF"
+                text="Selecione um canal" />
+
+            <Label
+                id="epgMetaBadges"
+                translation="[165, 78]"
+                width="700"
+                font="font:SmallSystemFont"
+                color="0x8E929BFF"
+                text="• LIVE  • Pressione OK 2x para Tela Cheia  • [*] Favoritos" />
+
+            <Label
+                id="epgCurrentShowTitle"
+                translation="[35, 125]"
+                width="1050"
+                font="font:MediumBoldSystemFont"
+                color="0xE2E8F0FF"
+                text="Transmissão ao Vivo" />
+
+            <Label
+                id="epgShowDescription"
+                translation="[35, 170]"
+                width="1050"
+                wrap="true"
+                maxLines="4"
+                font="font:SmallSystemFont"
+                color="0x8E929BFF"
+                text="Dica: Pressione OK uma vez para reproduzir no mini-player. Pressione OK novamente no mesmo canal para expandir em tela cheia. Pressione o botão estrela [*] para favoritar." />
+        </Group>
+
+        <!-- ============================================================== -->
+        <!-- NÓ DE VÍDEO (PLAYER)                                          -->
+        <!-- Alterna entre modo docked (1120x630) e fullscreen (1920x1080)  -->
+        <!-- ============================================================== -->
+        <Video
+            id="videoPlayer"
+            translation="[740, 60]"
+            width="1120"
+            height="630"
+            loop="true" />
+
+        <!-- Mini Banner OSD ao trocar canal no Fullscreen -->
+        <Group id="channelOsdBanner" translation="[60, 920]" visible="false">
+            <Rectangle
+                width="650"
+                height="110"
+                color="0x15161DE6" />
+            <Poster
+                id="osdChannelLogo"
+                translation="[20, 15]"
+                width="110"
+                height="80"
+                loadDisplayMode="scaleToFit" />
+            <Label
+                id="osdChannelName"
+                translation="[150, 22]"
+                width="480"
+                font="font:MediumBoldSystemFont"
+                color="0xFFFFFFFF" />
+            <Label
+                id="osdChannelMeta"
+                translation="[150, 62]"
+                width="480"
+                font="font:SmallSystemFont"
+                color="0x34D399FF"
+                text="• AO VIVO  • FHD" />
+        </Group>
+
+        <!-- Notificação de Toast/Favoritos -->
+        <Group id="toastGroup" translation="[710, 80]" visible="false">
+            <Rectangle
+                width="500"
+                height="60"
+                color="0x1F2937FA" />
+            <Label
+                id="toastLabel"
+                translation="[0, 16]"
+                width="500"
+                horizAlign="center"
+                font="font:SmallBoldSystemFont"
+                color="0xFBBF24FF"
+                text="★ Canal adicionado aos Favoritos!" />
+        </Group>
+
+        <Timer id="osdTimer" repeat="false" duration="4" />
+        <Timer id="toastTimer" repeat="false" duration="3" />
+    </children>
+</component>
