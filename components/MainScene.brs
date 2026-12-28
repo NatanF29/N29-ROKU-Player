@@ -14,9 +14,10 @@ sub init()
 
     m.currentViewNode = invalid
     m.cachedLiveCategories = invalid
-    m.cachedMovieCategories = invalid
-    m.cachedSeriesCategories = invalid
+    m.cachedMovieInitData = invalid
+    m.cachedSeriesInitData = invalid
     m.pendingAction = ""
+    m.pendingMediaType = ""
 
     ' Observadores
     m.loginScene.observeField("loginSuccess", "onLoginSuccess")
@@ -62,21 +63,21 @@ sub onLauncherMenuSelected(event as Object)
         if m.cachedLiveCategories <> invalid
             displayLiveTvView(m.cachedLiveCategories)
         else
-            startLazyTask("parse_live", "Carregando canais ao vivo...")
+            startLazyTask("parse_live", "", "Carregando canais ao vivo...")
         end if
 
     else if menuId = "movies"
-        if m.cachedMovieCategories <> invalid
-            displayMoviesView(m.cachedMovieCategories)
+        if m.cachedMovieInitData <> invalid
+            displayMoviesView(m.cachedMovieInitData)
         else
-            startLazyTask("parse_movies", "Carregando catálogo de filmes...")
+            startLazyTask("load_categories", "movie", "Carregando categorias de filmes...")
         end if
 
     else if menuId = "series"
-        if m.cachedSeriesCategories <> invalid
-            displaySeriesView(m.cachedSeriesCategories)
+        if m.cachedSeriesInitData <> invalid
+            displaySeriesView(m.cachedSeriesInitData)
         else
-            startLazyTask("parse_series", "Carregando catálogo de séries...")
+            startLazyTask("load_categories", "series", "Carregando categorias de séries...")
         end if
 
     else if menuId = "settings"
@@ -103,8 +104,9 @@ end sub
 ' LAZY LOADING VIA TASK (Segmentado por demanda)
 ' ====================================================================
 
-sub startLazyTask(action as String, initialMsg as String)
+sub startLazyTask(action as String, mediaType as String, initialMsg as String)
     m.pendingAction = action
+    m.pendingMediaType = mediaType
     m.launcherView.visible = false
     m.loadingGroup.visible = true
     m.loadingStatusLabel.text = initialMsg
@@ -112,6 +114,9 @@ sub startLazyTask(action as String, initialMsg as String)
 
     m.dataTask = CreateObject("roSGNode", "DataLoaderTask")
     m.dataTask.action = action
+    if mediaType <> ""
+        m.dataTask.mediaType = mediaType
+    end if
 
     m.dataTask.observeField("statusMessage", "onTaskStatusMessage")
     m.dataTask.observeField("progress", "onTaskProgress")
@@ -137,13 +142,18 @@ sub onTaskFinished(event as Object)
             m.cachedLiveCategories = m.dataTask.liveCategories
             displayLiveTvView(m.cachedLiveCategories)
 
-        else if m.pendingAction = "parse_movies"
-            m.cachedMovieCategories = m.dataTask.movieCategories
-            displayMoviesView(m.cachedMovieCategories)
-
-        else if m.pendingAction = "parse_series"
-            m.cachedSeriesCategories = m.dataTask.seriesCategories
-            displaySeriesView(m.cachedSeriesCategories)
+        else if m.pendingAction = "load_categories"
+            initData = {
+                categoriesMeta: m.dataTask.categoriesMeta,
+                firstItems: m.dataTask.categoryItemsResult
+            }
+            if m.pendingMediaType = "movie"
+                m.cachedMovieInitData = initData
+                displayMoviesView(initData)
+            else if m.pendingMediaType = "series"
+                m.cachedSeriesInitData = initData
+                displaySeriesView(initData)
+            end if
 
         else if m.pendingAction = "init_or_cache"
             ' Cache inicial concluído, abre o Launcher
@@ -157,7 +167,19 @@ sub onTaskError(event as Object)
     if errMsg <> ""
         m.loadingGroup.visible = false
         showLauncher()
+        dialog = CreateObject("roSGNode", "StandardMessageDialog")
+        dialog.title = "Aviso"
+        dialog.message = [errMsg]
+        dialog.buttons = ["OK"]
+        dialog.observeField("buttonSelected", "onErrorDialogClosed")
+        m.top.dialog = dialog
     end if
+end sub
+
+sub onErrorDialogClosed(event as Object)
+    dialog = event.getRoSGNode()
+    dialog.close = true
+    m.launcherView.takeFocus = true
 end sub
 
 ' ====================================================================
@@ -178,11 +200,11 @@ sub displayLiveTvView(categoriesNode as Object)
     m.currentViewNode.setFocus(true)
 end sub
 
-sub displayMoviesView(categoriesNode as Object)
+sub displayMoviesView(initData as Object)
     cleanupCurrentView()
 
     newView = CreateObject("roSGNode", "MoviesView")
-    newView.categoriesContent = categoriesNode
+    newView.catalogInitData = initData
     newView.observeField("requestBack", "onViewRequestBackToLauncher")
     newView.observeField("playMovie", "onPlayVod")
 
@@ -193,11 +215,11 @@ sub displayMoviesView(categoriesNode as Object)
     m.currentViewNode.setFocus(true)
 end sub
 
-sub displaySeriesView(categoriesNode as Object)
+sub displaySeriesView(initData as Object)
     cleanupCurrentView()
 
     newView = CreateObject("roSGNode", "SeriesView")
-    newView.categoriesContent = categoriesNode
+    newView.catalogInitData = initData
     newView.observeField("requestBack", "onViewRequestBackToLauncher")
     newView.observeField("playEpisode", "onPlayVod")
 
@@ -216,6 +238,12 @@ sub cleanupCurrentView()
             player.control = "stop"
         end if
 
+        ' Libera referências pesadas de grid antes de desmontar
+        mGrid = m.currentViewNode.findNode("moviesPosterGrid")
+        if mGrid <> invalid then mGrid.content = invalid
+        sGrid = m.currentViewNode.findNode("seriesPosterGrid")
+        if sGrid <> invalid then sGrid.content = invalid
+
         m.viewContainer.removeChild(m.currentViewNode)
         m.currentViewNode = invalid
     end if
@@ -233,8 +261,8 @@ end sub
 sub onLoginSuccess(event as Object)
     ' Limpa caches de listas anteriores
     m.cachedLiveCategories = invalid
-    m.cachedMovieCategories = invalid
-    m.cachedSeriesCategories = invalid
+    m.cachedMovieInitData = invalid
+    m.cachedSeriesInitData = invalid
 
     authData = event.getData()
     m.loginScene.visible = false
@@ -263,12 +291,13 @@ end sub
 
 sub onPlayVod(event as Object)
     item = event.getData()
-    if item = invalid then return
+    if item = invalid or item.url = invalid or item.url = "" then return
 
     videoContent = CreateObject("roSGNode", "ContentNode")
     videoContent.url = item.url
     videoContent.title = item.title
     videoContent.streamFormat = item.streamFormat
+    videoContent.HttpHeaders = ["User-Agent: Lavf/58.76.100"]
 
     if m.currentViewNode <> invalid
         m.currentViewNode.visible = false

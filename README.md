@@ -25,12 +25,13 @@ O **N29 ROKU Player** foi projetado com foco em leveza, navegação fluida por c
 
 ### Funcionalidades Principais
 
-- **Menu Launcher Central:** acesso rápido para **TV ao vivo**, **Filmes**, **Séries** e **Configurações**, retornando ao menu ao pressionar **Voltar (`Back`)** em qualquer tela.
-- **Persistência Local (`roRegistry`):** salva localmente no dispositivo Roku os dados de acesso (Xtream Codes ou URL M3U) e a lista de canais/filmes favoritos sem expor credenciais no código-fonte.
-- **Processamento Assíncrono (`DataLoaderTask`):** download, cache em `tmp:/` e parse segmentado sob demanda fora da UI Thread, evitando congelamentos da interface em listas extensas.
-- **TV ao Vivo:** navegação em duas colunas (`LabelList` para categorias e canais), mini-player integrado com painel informativo, expansão para tela cheia ao pressionar `OK` duas vezes no canal ativo, zapping via `Cima`/`Baixo` e favoritos rápidos com o botão `*` (*Options*).
-- **Filmes (VOD):** catálogo em `PosterGrid` com filtro por gênero e modal de detalhes com sinopse e reprodução em tela cheia.
-- **Séries:** catálogo em `PosterGrid` com modal de seleção de **Temporadas** e **Episódios** carregados sob demanda (`get_series_info` na API Xtream).
+- **Menu Launcher Central:** acesso rápido para **TV ao vivo**, **Filmes**, **Séries** e **Configurações**, com ícones nativos e retorno ao menu ao pressionar **`[Voltar]`** em qualquer tela.
+- **Persistência Local (`roRegistry`):** salva localmente no dispositivo Roku os dados de acesso (Xtream Codes ou URL M3U) e os favoritos de **TV ao vivo**, **Filmes** e **Séries** (`[*]`) sem expor credenciais no código-fonte.
+- **Processamento Assíncrono e Lazy Loading (`DataLoaderTask`):** download, indexação leve por categoria em `tmp:/` e carregamento sob demanda, evitando congelamentos e uso excessivo de memória mesmo em catálogos extensos.
+- **Busca Global Progressiva:** barra de busca nativa em **TV ao vivo**, **Filmes** e **Séries** (acessível com **`[←]`** nas categorias), ignorando maiúsculas/minúsculas e acentos, exibindo resultados progressivamente em tempo real com opção de cancelar via **`[Voltar]`**.
+- **TV ao Vivo:** navegação em duas colunas (`LabelList` para categorias e canais), mini-player integrado com painel informativo, recuperação automática de streams (`.ts` para HLS `.m3u8` + watchdog de buffer), expansão para tela cheia ao pressionar `[OK]` duas vezes no canal ativo e zapping via `[↑/↓]`.
+- **Filmes (VOD):** catálogo em `MarkupGrid` (`MediaGridItem`) com título sempre visível mesmo se o cartaz falhar, filtro por gênero, favoritos e modal de detalhes com reprodução em tela cheia.
+- **Séries:** catálogo em `MarkupGrid` (`MediaGridItem`) com favoritos e modal de seleção de **Temporadas** e **Episódios** carregados sob demanda (`get_series_info` na API Xtream).
 
 ---
 
@@ -47,10 +48,11 @@ N29 ROKU Player/
 │   ├── LoginScene.xml / .brs       # Tela de configuração (Xtream Codes / URL M3U)
 │   ├── DataLoaderTask.xml / .brs   # Worker assíncrono (<Task>) de rede e parse
 │   ├── LiveTvView.xml / .brs       # Tela de TV ao vivo, tela cheia e favoritos
-│   ├── MoviesView.xml / .brs       # Catálogo de filmes (PosterGrid)
+│   ├── MoviesView.xml / .brs       # Catálogo de filmes (MarkupGrid + favoritos + busca)
 │   ├── MovieDetails.xml / .brs     # Modal de detalhes e reprodução de filmes
-│   ├── SeriesView.xml / .brs       # Catálogo de séries (PosterGrid)
-│   └── SeriesDetails.xml / .brs    # Modal de temporadas e episódios
+│   ├── SeriesView.xml / .brs       # Catálogo de séries (MarkupGrid + favoritos + busca)
+│   ├── SeriesDetails.xml / .brs    # Modal de temporadas e episódios
+│   └── MediaGridItem.xml / .brs    # Cartão customizado com pôster e título sempre visível
 └── images/                         # Ícones, splash screen e bitmaps de foco do canal
 ```
 
@@ -64,7 +66,9 @@ No controle remoto do dispositivo Roku, na tela inicial, pressione em sequência
 
 Anote o endereço IP exibido, habilite o instalador e defina uma senha para o usuário `rokudev`.
 
-### 2. Empacotar o Canal (`.zip`)
+### 2. Baixar ou Empacotar o Canal (`.zip`)
+Você pode baixar o pacote pronto **`N29-ROKU-Player.zip`** diretamente na página de [**Releases**](https://github.com/NatanF29/N29-ROKU-Player/releases), ou empacotar manualmente a partir do código-fonte:
+
 > [!WARNING]
 > **Não compacte a pasta raiz.** O arquivo `manifest` e as pastas `source`, `components` e `images` devem ficar diretamente na raiz do `.zip`.
 

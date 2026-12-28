@@ -3,25 +3,35 @@
     <script type="text/brightscript" uri="pkg:/components/DataLoaderTask.brs" />
 
     <interface>
-        <!-- Ação solicitada: "init_or_cache", "parse_live", "parse_movies", "parse_series", "get_series_info" -->
+        <!-- Ações suportadas:
+             "init_or_cache"       -> Valida login / baixa M3U para tmp:/
+             "parse_live"          -> Carrega categorias e canais de Live TV
+             "load_categories"     -> Carrega categorias + itens da 1ª categoria (Filmes/Séries)
+             "load_category_items" -> Carrega itens de uma categoria específica sob demanda
+             "search_catalog"      -> Busca global em Filmes ou Séries sem congelar a UI
+             "get_series_info"     -> Carrega temporadas e episódios de uma série
+        -->
         <field id="action" type="string" alwaysNotify="true" />
+        <field id="mediaType" type="string" />
+        <field id="categoryId" type="string" />
+        <field id="categoryIndex" type="integer" />
+        <field id="searchQuery" type="string" />
+        <field id="categoryIds" type="array" />
         <field id="seriesId" type="string" alwaysNotify="true" />
-        <field id="seriesInfoResult" type="node" alwaysNotify="true" />
-
-        <!-- Credenciais opcionais ou lidas do roRegistry -->
         <field id="authConfig" type="assocarray" />
 
-        <!-- Status e Progresso reportados para a UI Thread -->
+        <!-- Status e Progresso -->
         <field id="statusMessage" type="string" alwaysNotify="true" />
         <field id="progress" type="integer" alwaysNotify="true" />
         <field id="error" type="string" alwaysNotify="true" />
 
-        <!-- Saídas Estruturadas sob demanda (ContentNode) -->
+        <!-- Resultados -->
         <field id="liveCategories" type="node" alwaysNotify="true" />
-        <field id="movieCategories" type="node" alwaysNotify="true" />
-        <field id="seriesCategories" type="node" alwaysNotify="true" />
+        <field id="categoriesMeta" type="node" alwaysNotify="true" />
+        <field id="categoryItemsResult" type="node" alwaysNotify="true" />
+        <field id="searchResults" type="node" alwaysNotify="true" />
+        <field id="seriesInfoResult" type="node" alwaysNotify="true" />
 
-        <!-- Flag de término da ação específica -->
         <field id="loadFinished" type="boolean" alwaysNotify="true" />
     </interface>
 </component>

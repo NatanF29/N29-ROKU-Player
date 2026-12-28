@@ -3,7 +3,8 @@
     <script type="text/brightscript" uri="pkg:/components/SeriesView.brs" />
 
     <interface>
-        <field id="categoriesContent" type="node" onChange="onCategoriesContentChange" />
+        <!-- { categoriesMeta: ContentNode, firstItems: ContentNode } -->
+        <field id="catalogInitData" type="assocarray" onChange="onCatalogInitDataChange" />
         <field id="playEpisode" type="node" alwaysNotify="true" />
         <field id="requestBack" type="boolean" alwaysNotify="true" />
     </interface>
@@ -14,7 +15,30 @@
             height="1080"
             color="0x0B0C0EFF" />
 
-        <Group translation="[50, 40]">
+        <!-- Barra de Busca Fixa no Topo Esquerdo -->
+        <Group id="searchBoxGroup" translation="[50, 32]" focusable="true">
+            <Rectangle
+                id="searchBoxBg"
+                width="310"
+                height="46"
+                color="0x1C1E26FF" />
+            <Poster
+                id="searchBoxIcon"
+                translation="[14, 11]"
+                width="24"
+                height="24"
+                uri="pkg:/images/ic_search.png"
+                blendColor="0x9CA3AFFF" />
+            <Label
+                id="searchBoxLabel"
+                translation="[48, 11]"
+                width="248"
+                font="font:SmallSystemFont"
+                color="0x9CA3AFFF"
+                text="Buscar série..." />
+        </Group>
+
+        <Group translation="[50, 95]">
             <Label
                 text="CATEGORIAS"
                 font="font:SmallBoldSystemFont"
@@ -22,10 +46,12 @@
 
             <LabelList
                 id="categoriesList"
-                translation="[0, 40]"
+                translation="[0, 35]"
                 itemSize="[310, 52]"
                 itemSpacing="[0, 6]"
-                numRows="16"
+                numRows="15"
+                wrap="false"
+                textVertAlign="center"
                 color="0xD1D5DBFF"
                 focusedColor="0x0B0C0EFF"
                 focusBitmapUri="pkg:/images/focus_light.png"
@@ -39,19 +65,56 @@
                 font="font:SmallBoldSystemFont"
                 color="0x818CF8FF" />
 
-            <PosterGrid
+            <Label
+                id="gridStatusLabel"
+                translation="[0, 420]"
+                width="1440"
+                horizAlign="center"
+                font="font:MediumBoldSystemFont"
+                color="0x9CA3AFFF"
+                text="Carregando séries..."
+                visible="false" />
+
+            <MarkupGrid
                 id="seriesPosterGrid"
                 translation="[0, 40]"
-                basePosterSize="[218, 327]"
-                itemSpacing="[24, 24]"
+                itemComponentName="MediaGridItem"
+                itemSize="[218, 356]"
+                itemSpacing="[24, 18]"
                 numColumns="6"
                 numRows="2"
-                caption1NumLines="1"
                 drawFocusFeedback="true" />
         </Group>
+
+        <!-- Dica Enxuta Inferior -->
+        <Label
+            translation="[400, 1028]"
+            width="1440"
+            font="font:SmallSystemFont"
+            color="0x6B7280FF"
+            text="[←] Nas categorias: Buscar   •   [OK] Episódios   •   [*] Favoritar   •   [▶||] Play/Pause   •   [Voltar] Menu" />
 
         <SeriesDetails
             id="seriesDetailsModal"
             visible="false" />
+
+        <!-- Toast de Status -->
+        <Group id="toastGroup" translation="[710, 80]" visible="false">
+            <Rectangle
+                width="540"
+                height="60"
+                color="0x1F2937FA" />
+            <Label
+                id="toastLabel"
+                translation="[15, 16]"
+                width="510"
+                horizAlign="center"
+                font="font:SmallBoldSystemFont"
+                color="0xFBBF24FF"
+                text="" />
+        </Group>
+
+        <Timer id="toastTimer" repeat="false" duration="3" />
+        <Timer id="categoryDebounceTimer" repeat="false" duration="0.35" />
     </children>
 </component>

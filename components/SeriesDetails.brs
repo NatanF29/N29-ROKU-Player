@@ -36,6 +36,11 @@ sub onSeriesDataChange()
         m.ratingBadgeText.text = "FHD"
     end if
 
+    if series.id = invalid or series.id = ""
+        populateSeriesSeasons(invalid)
+        return
+    end if
+
     m.episodesHeaderLabel.text = "Carregando episódios..."
 
     ' Dispara Task assíncrona para buscar as temporadas e episódios reais da API
@@ -47,7 +52,10 @@ sub onSeriesDataChange()
 end sub
 
 sub onSeriesInfoLoaded(event as Object)
-    result = event.getData()
+    populateSeriesSeasons(event.getData())
+end sub
+
+sub populateSeriesSeasons(result as Dynamic)
     if result <> invalid and result.getChildCount() > 0
         m.seasonsRoot = result
     else
